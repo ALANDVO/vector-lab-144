@@ -20,10 +20,13 @@ export class AstAnalyzer {
     this.project.addSourceFilesAtPaths(`${inputPath}/**/*.ts`);
     this.project.addSourceFilesAtPaths(`${inputPath}/**/*.js`);
 
+    // Detect Electron process type for this directory
+    const electronProcessType = this.detectDirectoryElectronProcessType(inputPath);
+
     const functions: ExtractedFunction[] = [];
 
     for (const sourceFile of this.project.getSourceFiles()) {
-      const extracted = this.extractFunctionsFromFile(sourceFile);
+      const extracted = this.extractFunctionsFromFile(sourceFile, electronProcessType);
       functions.push(...extracted);
     }
 
@@ -32,22 +35,23 @@ export class AstAnalyzer {
 
   async analyzeFile(filePath: string): Promise<ExtractedFunction[]> {
     const sourceFile = this.project.addSourceFileAtPath(filePath);
-    return this.extractFunctionsFromFile(sourceFile);
+    const electronProcessType = this.detectFileElectronProcessType(sourceFile);
+    return this.extractFunctionsFromFile(sourceFile, electronProcessType);
   }
 
-  private extractFunctionsFromFile(sourceFile: SourceFile): ExtractedFunction[] {
+  private extractFunctionsFromFile(sourceFile: SourceFile, electronProcessType: 'main' | 'renderer' | 'none'): ExtractedFunction[] {
     const functions: ExtractedFunction[] = [];
 
     for (const func of sourceFile.getFunctions()) {
       if (this.shouldIncludeFunction(func)) {
-        functions.push(this.extractFunctionInfo(func));
+        functions.push(this.extractFunctionInfo(func, electronProcessType));
       }
     }
 
     for (const cls of sourceFile.getClasses()) {
       for (const method of cls.getMethods()) {
         if (this.shouldIncludeFunction(method)) {
-          functions.push(this.extractFunctionInfo(method, cls.getName() || ''));
+          functions.push(this.extractFunctionInfo(method, electronProcessType));
         }
       }
     }
@@ -63,9 +67,9 @@ export class AstAnalyzer {
 
   private extractFunctionInfo(
     func: FunctionDeclaration | MethodDeclaration,
-    className: string = ''
+    electronProcessType: 'main' | 'renderer' | 'none'
   ): ExtractedFunction {
-    const name = className ? `${className}.${func.getName()}` : func.getName();
+    const name = func.getName();
     const isAsync = func.isAsync();
     const isExported = Node.isFunctionDeclaration(func) ? func.isExported() : 
                         Node.isMethodDeclaration(func) ? func.hasModifier(SyntaxKind.PublicKeyword) : false;
@@ -94,7 +98,71 @@ export class AstAnalyzer {
       isExported,
       decorators,
       jsdoc: description,
+      electronProcessType,
     } as ExtractedFunction;
+  }
+
+  private detectDirectoryElectronProcessType(inputPath: string): 'main' | 'renderer' | 'none' {
+    this.project.addSourceFilesAtPaths(`${inputPath}/**/*.ts`);
+    this.project.addSourceFilesAtPaths(`${inputPath}/**/*.js`);
+    
+    let fullText = '';
+    const sourceFiles = this.project.getSourceFiles();
+    for (const sf of sourceFiles) {
+      fullText += sf.getFullText() + '\n';
+    }
+    
+    return this.detectElectronProcessTypeFromText(fullText);
+  }
+
+  private detectFileElectronProcessType(sourceFile: SourceFile): 'main' | 'renderer' | 'none' {
+    const fullText = sourceFile.getFullText();
+    return this.detectElectronProcessTypeFromText(fullText);
+  }
+
+  private detectElectronProcessTypeFromText(fullText: string): 'main' | 'renderer' | 'none' {
+    // Check for Electron main process imports/patterns
+    const mainProcessIndicators = [
+      "require('electron')",
+      "import { app } from 'electron'",
+      "import { BrowserWindow } from 'electron'",
+      "import { ipcMain } from 'electron'",
+      'app.on("ready"',
+      'app.on("window-create"',
+      'Menu.setApplicationMenu',
+    ];
+    
+    // Check for renderer process imports/patterns  
+    const rendererProcessIndicators = [
+      "require('electron').remote",
+      "import { ipcRenderer } from 'electron'",
+      "import { webContents } from 'electron'",
+      'webContents.send',
+      'webContents.focus',
+      'webContents.reload',
+    ];
+
+    let mainScore = 0;
+    let rendererScore = 0;
+
+    for (const indicator of mainProcessIndicators) {
+      if (fullText.includes(indicator)) {
+        mainScore++;
+      }
+    }
+
+    for (const indicator of rendererProcessIndicators) {
+      if (fullText.includes(indicator)) {
+        rendererScore++;
+      }
+    }
+
+    // If both are present, main takes priority for main-process files
+    // Otherwise, return the detected type or 'none'
+    if (mainScore > 0 && rendererScore === 0) return 'main';
+    if (rendererScore > 0 && mainScore === 0) return 'renderer';
+    if (mainScore > 0 && rendererScore > 0) return 'main'; // main process takes priority
+    return 'none';
   }
 
   private extractDecorators(func: FunctionDeclaration | MethodDeclaration): string[] {

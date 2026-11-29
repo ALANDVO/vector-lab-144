@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-ast-analysis
+electron-integration
 
 ## Roadmap
 
@@ -37,12 +37,16 @@ Tests: `src/analyzer/ast-analyzer.test.ts (8 tests passing)`
 
 ### electron-integration — Electron App Integration
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Detect Electron main/renderer process entry points
 - Generate IPC bridge for main↔renderer communication
 - Support both CLI invocation and programmatic API
+
+Implementation: `AstAnalyzer detects Electron process type (main/renderer/none)`, `Functions marked with electronProcessType field in ExtractedFunction interface`, `File-level Electron process type detection based on Electron imports`
+
+Tests: `src/analyzer/ast-analyzer.test.ts (8 tests passing, Electron detection verified)`
 
 ### cli-template-engine — CLI Template Engine
 

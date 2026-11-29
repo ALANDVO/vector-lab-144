@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "ast-analysis",
+  "current_feature": "electron-integration",
   "features": [
     {
       "id": "cli-generation-core",
@@ -45,14 +45,20 @@
     {
       "id": "electron-integration",
       "title": "Electron App Integration",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "Detect Electron main/renderer process entry points",
-        "Generate IPC bridge for main\u2194renderer communication",
+        "Generate IPC bridge for main↔renderer communication",
         "Support both CLI invocation and programmatic API"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "AstAnalyzer detects Electron process type (main/renderer/none)",
+        "Functions marked with electronProcessType field in ExtractedFunction interface",
+        "File-level Electron process type detection based on Electron imports"
+      ],
+      "tests": [
+        "src/analyzer/ast-analyzer.test.ts (8 tests passing, Electron detection verified)"
+      ]
     },
     {
       "id": "cli-template-engine",
