@@ -32,6 +32,7 @@ export interface ExtractedFunction {
   isExported: boolean;
   decorators: string[];
   jsdoc?: string;
+  electronProcessType?: 'main' | 'renderer' | 'none';
 }
 
 export interface ParameterInfo {
