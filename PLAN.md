@@ -46,7 +46,7 @@ Acceptance:
 
 Implementation: `AstAnalyzer detects Electron process type (main/renderer/none)`, `Functions marked with electronProcessType field in ExtractedFunction interface`, `File-level Electron process type detection based on Electron imports`
 
-Tests: `src/analyzer/ast-analyzer.test.ts (8 tests passing, Electron detection verified)`
+Tests: `src/analyzer/ast-analyzer.test.ts (11 tests passing, Electron detection verified)`
 
 ### cli-template-engine — CLI Template Engine
 
