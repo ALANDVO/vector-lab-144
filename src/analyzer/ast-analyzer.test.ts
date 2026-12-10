@@ -5,6 +5,8 @@ import * as path from 'path';
 describe('AstAnalyzer', () => {
   let analyzer: AstAnalyzer;
   const testDir = path.join(__dirname, '..', '..', 'test', 'fixtures', 'sample-app');
+  const rendererDir = path.join(__dirname, '..', '..', 'test', 'fixtures', 'sample-app-renderer');
+  const plainDir = path.join(__dirname, '..', '..', 'test', 'fixtures', 'sample-plain');
 
   beforeEach(() => {
     analyzer = new AstAnalyzer();
@@ -84,5 +86,29 @@ describe('AstAnalyzer', () => {
     expect(createWindow).toBeDefined();
     // Type is resolved from the source file context
     expect(createWindow!.parameters[0].type).toContain('WindowOptions');
+  });
+
+  test('should detect Electron main process type', async () => {
+    const functions = await analyzer.analyzeDirectory(testDir);
+    
+    for (const func of functions) {
+      expect(func.electronProcessType).toBe('main');
+    }
+  });
+
+  test('should detect Electron renderer process type', async () => {
+    const functions = await analyzer.analyzeDirectory(rendererDir);
+    
+    for (const func of functions) {
+      expect(func.electronProcessType).toBe('renderer');
+    }
+  });
+
+  test('should detect no Electron process type', async () => {
+    const functions = await analyzer.analyzeDirectory(plainDir);
+    
+    for (const func of functions) {
+      expect(func.electronProcessType).toBe('none');
+    }
   });
 });

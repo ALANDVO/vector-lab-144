@@ -57,7 +57,7 @@
         "File-level Electron process type detection based on Electron imports"
       ],
       "tests": [
-        "src/analyzer/ast-analyzer.test.ts (8 tests passing, Electron detection verified)"
+        "src/analyzer/ast-analyzer.test.ts (11 tests passing, Electron detection verified)"
       ]
     },
     {
