@@ -1,32 +1,45 @@
 # Changelog
 
-## 1.4.0 — work-in-progress checkpoint
+## 1.5.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
 
-## 1.3.0 — work-in-progress checkpoint
+## 1.4.0 - 2026-12-15
 
-Partial code published for continued development. Known issues: STATUS.md.
+### Added
+- Electron App Integration: Detect Electron main/renderer process entry points
+- IPC bridge generation for main↔renderer communication
+  - ipcMain handlers for main process functions
+  - ipcRenderer send/invoke functions for renderer process functions
+- CliCommand type updated with ipcBridge field
 
-## 1.2.0 — work-in-progress checkpoint
+### Modified
+- AstAnalyzer: Electron process type detection integrated into analyzeDirectory/analyzeFile
+- CliGenerator: IPC bridge generation added to CLI code output
+- Types: Added ipcBridge?: string to CliCommand interface
 
-Partial code published for continued development. Known issues: STATUS.md.
+## 1.3.0 - 2026-10-27
 
-## 1.1.0 — work-in-progress checkpoint
+### Added
+- Core CLI generation from source code analysis
+- AST-based code analysis with TypeScript Compiler API
+- Electron main/renderer process detection
 
-Partial code published for continued development. Known issues: STATUS.md.
+## 1.2.0
 
-## 1.0.0 — work-in-progress checkpoint
+### Fixed
+- AST parser parameter type extraction
 
-Partial code published for continued development. Known issues: STATUS.md.
+## 1.1.0
 
-## 1.0.0 — work-in-progress checkpoint
+### Added
+- CLI template engine with Commander.js
+- Programmatic and CLI invocation support
 
-Partial code published for continued development. Known issues: STATUS.md.
+## 1.0.0
 
-## 1.0.0 — work-in-progress checkpoint
-
-Partial code published for continued development. Known issues: STATUS.md.
+### Added
+- Initial project structure
 
 ---
 

@@ -58,13 +58,63 @@ export class CliGenerator {
 
     const args: CliArgument[] = [];
 
+    const processType = func.electronProcessType ?? 'none';
+    const ipcBridge = this.generateIpcBridge(processType, func.name);
+
     return {
       name: this.camelToKebab(func.name),
       description: func.description || `Execute ${func.name}`,
       options,
       arguments: args,
       handler: func.name,
+      ipcBridge,
     };
+  }
+
+  private generateIpcBridge(processType: 'main' | 'renderer' | 'none', funcName: string): string {
+    if (processType === 'none') {
+      return '';
+    }
+
+    if (processType === 'main') {
+      const name = funcName;
+      return `//
+// IPC Bridge - Main Process
+//
+import { ipcMain } from 'electron';
+
+ipcMain.handle('${name}', async (event, ...args: any[]) => {
+  try {
+    const handler = targetModule.${name};
+    if (!handler) {
+      return { error: 'Handler not found: ' + name };
+    }
+    const result = await handler(...args);
+    return result;
+  } catch (error) {
+    return { error: error.message };
+  }
+});`;
+    }
+
+    // renderer
+    const fname = funcName;
+    return `//
+// IPC Bridge - Renderer Process
+//
+import { ipcRenderer } from 'electron';
+
+export function call${fname}(...args: any[]): Promise<any> {
+  return new Promise((resolve, reject) => {
+    ipcRenderer.invoke('${fname}', ...args)
+      .then((result: any) => resolve(result))
+      .catch((error: Error) => reject(error));
+  );
+}
+
+ipcRenderer.on('${fname}-result', (event, ...args: any[]) => {
+  // Handle response from main process
+});`;
   }
 
   private mapType(tsType: string): 'string' | 'number' | 'boolean' | 'array' {
@@ -82,6 +132,12 @@ export class CliGenerator {
   private generateCliCode(commands: CliCommand[]): string {
     const entryPoint = this.options.entryPoint || 'cli';
     const commandHandlers = commands.map(cmd => this.generateCommandHandler(cmd)).join('\n\n');
+
+    // Collect IPC bridges from all commands
+    const ipcBridges = commands
+      .map(cmd => cmd.ipcBridge)
+      .filter((bridge): bridge is string => bridge !== undefined && bridge.length > 0)
+      .join('\n\n');
 
     return `#!/usr/bin/env node
 import { Command } from 'commander';
@@ -110,6 +166,8 @@ try {
   console.error(\`Error loading target module from \${targetPath}:\`, e);
   process.exit(1);
 }
+
+${ipcBridges}
 
 ${commandHandlers}
 

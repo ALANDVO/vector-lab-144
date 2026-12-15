@@ -21,6 +21,7 @@ export interface CliCommand {
   arguments: CliArgument[];
   handler: string;
   subcommands?: CliCommand[];
+  ipcBridge?: string;
 }
 
 export interface ExtractedFunction {
