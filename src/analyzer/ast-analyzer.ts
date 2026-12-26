@@ -125,6 +125,7 @@ export class AstAnalyzer {
     const mainProcessIndicators = [
       "require('electron')",
       "import { app } from 'electron'",
+      "import electron from 'electron'",
       "import { BrowserWindow } from 'electron'",
       "import { ipcMain } from 'electron'",
       'app.on("ready"',
