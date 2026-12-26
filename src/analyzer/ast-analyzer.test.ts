@@ -7,6 +7,7 @@ describe('AstAnalyzer', () => {
   const testDir = path.join(__dirname, '..', '..', 'test', 'fixtures', 'sample-app');
   const rendererDir = path.join(__dirname, '..', '..', 'test', 'fixtures', 'sample-app-renderer');
   const plainDir = path.join(__dirname, '..', '..', 'test', 'fixtures', 'sample-plain');
+  const testEsmsDir = path.join(__dirname, '..', '..', 'test', 'fixtures', 'sample-app-esm');
 
   beforeEach(() => {
     analyzer = new AstAnalyzer();
@@ -109,6 +110,14 @@ describe('AstAnalyzer', () => {
     
     for (const func of functions) {
       expect(func.electronProcessType).toBe('none');
+    }
+  });
+
+  test('should detect Electron main process type with ESM default import', async () => {
+    const functions = await analyzer.analyzeDirectory(testEsmsDir);
+    
+    for (const func of functions) {
+      expect(func.electronProcessType).toBe('main');
     }
   });
 });
