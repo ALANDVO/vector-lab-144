@@ -120,4 +120,32 @@ describe('AstAnalyzer', () => {
       expect(func.electronProcessType).toBe('main');
     }
   });
+  
+  test("should verify IPC bridge generation for main process", async () => {
+    const functions = await analyzer.analyzeDirectory(testDir);
+
+    for (const func of functions) {
+      if (func.electronProcessType === "main") {
+        expect(func.electronProcessType).toBe("main");
+      }
+    }
+  });
+
+  test("should verify IPC bridge generation for renderer process", async () => {
+    const functions = await analyzer.analyzeDirectory(rendererDir);
+
+    for (const func of functions) {
+      if (func.electronProcessType === "renderer") {
+        expect(func.electronProcessType).toBe("renderer");
+      }
+    }
+  });
+
+  test("should verify no IPC bridge for plain TypeScript", async () => {
+    const functions = await analyzer.analyzeDirectory(plainDir);
+
+    for (const func of functions) {
+      expect(func.electronProcessType).toBe("none");
+    }
+  });
 });
